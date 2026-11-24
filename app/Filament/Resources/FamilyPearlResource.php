@@ -18,7 +18,11 @@ class FamilyPearlResource extends Resource
 
     protected static ?string $navigationLabel = 'Radu pērles';
 
-    protected static ?string $navigationGroup = 'Ģimenes saturs';
+    protected static ?string $navigationGroup = 'Ģimenes pērles';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Form $form): Form
     {

@@ -110,6 +110,14 @@ Ja cPanel norāda portu `587` un STARTTLS, iestati `MAIL_PORT=587` un `MAIL_SCHE
 
 Sākumlapas atsauksmju un ideju forma ziņas sūta uz `FEEDBACK_TO_EMAIL`; ja mainīgais nav iestatīts, izmanto `mail@raduburzins.lv`. Forma pieejama apstiprinātiem lietotājiem, un ziņai var tieši atbildēt uz tās autora e-pastu.
 
+### Web Push paziņojumi
+
+Push paziņojumiem backend `.env` iestati `VAPID_PUBLIC_KEY` un `VAPID_PRIVATE_KEY`, izmantojot `php artisan webpush:vapid` ģenerētās atslēgas. Atslēgas saglabā nemainītas un privāto atslēgu nekad neievieto Git vai frontend konfigurācijā. `VAPID_SUBJECT` vari iestatīt uz `https://raduburzins.lv` (vai derīgu `mailto:` adresi); konfigurācijas noklusējums ir `https://raduburzins.lv`. Tas ir īpaši nepieciešams Safari/iOS.
+
+Frontend būvēšanas laikā `VITE_VAPID_PUBLIC_KEY` jābūt tieši tai pašai publiskajai atslēgai, kas backend `VAPID_PUBLIC_KEY`. Frontend production API adrese pēc noklusējuma ir `https://api.raduburzins.lv`; API CORS atļauj `https://raduburzins.lv` un `https://www.raduburzins.lv`.
+
+Pēc koda izvietošanas palaid `php artisan migrate --force`, lai izveidotu push abonementu tabulu, un `php artisan config:clear` (vai atjauno config cache). Administrators var sūtīt paziņojumus Filament sadaļā **Ģimene → Push paziņojumi**. Ziņojumu izsūtīšana notiek sinhroni; atsevišķs queue worker push sūtīšanai nav vajadzīgs. Push pakalpojuma `201 Created` nozīmē, ka pieprasījums pieņemts, nevis garantētu paziņojuma attēlošanu lietotāja ierīcē.
+
 ## Pārbaudes un noderīgas komandas
 
 ```powershell

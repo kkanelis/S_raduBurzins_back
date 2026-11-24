@@ -19,6 +19,12 @@ class SpecialDayResource extends Resource
 
     protected static ?string $navigationLabel = 'Notikumi';
 
+    protected static ?string $navigationGroup = 'Ģimene';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $recordTitleAttribute = 'title';
+
     public static function form(Form $form): Form
     {
         return $form

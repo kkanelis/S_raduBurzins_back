@@ -19,6 +19,10 @@ class ChristmasLotteryResource extends Resource
 
     protected static ?string $navigationLabel = 'Ziemassvētku Loterija';
 
+    protected static ?string $navigationGroup = 'Loterija';
+
+    protected static ?string $recordTitleAttribute = 'year';
+
     public static function form(Form $form): Form
     {
         return $form

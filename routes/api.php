@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -33,6 +34,9 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
+    Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
 
     // AUTH routes
 
