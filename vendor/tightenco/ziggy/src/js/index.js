@@ -9,7 +9,7 @@ export function route(name, params, absolute, config) {
 export const ZiggyVue = {
     install(app, options) {
         const r = (name, params, absolute, config = options) =>
-            route(name, params, absolute, config);
+            route(name, params, absolute, typeof config === 'function' ? config() : config);
 
         if (parseInt(app.version) > 2) {
             app.config.globalProperties.route = r;
@@ -25,7 +25,12 @@ export const ZiggyVue = {
 };
 
 export function useRoute(defaultConfig) {
-    if (!defaultConfig && !globalThis.Ziggy && typeof Ziggy === 'undefined') {
+    if (
+        !defaultConfig &&
+        !globalThis.Ziggy &&
+        typeof Ziggy === 'undefined' &&
+        !document.getElementById('ziggy-routes-json')
+    ) {
         throw new Error(
             'Ziggy error: missing configuration. Ensure that a `Ziggy` variable is defined globally or pass a config object into the useRoute hook.',
         );

@@ -128,6 +128,10 @@ class BaseFileUpload extends Field implements Contracts\HasNestedRecursiveValida
         });
 
         $this->beforeStateDehydrated(static function (BaseFileUpload $component): void {
+            if ($component->isDisabled()) {
+                return;
+            }
+
             $component->saveUploadedFiles();
         });
 
@@ -181,7 +185,7 @@ class BaseFileUpload extends Field implements Contracts\HasNestedRecursiveValida
         });
 
         $this->getUploadedFileNameForStorageUsing(static function (BaseFileUpload $component, TemporaryUploadedFile $file) {
-            return $component->shouldPreserveFilenames() ? $file->getClientOriginalName() : (Str::ulid() . '.' . $file->getClientOriginalExtension());
+            return $component->shouldPreserveFilenames() ? $file->getClientOriginalName() : $file->hashName();
         });
 
         $this->saveUploadedFileUsing(static function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
@@ -623,7 +627,7 @@ class BaseFileUpload extends Field implements Contracts\HasNestedRecursiveValida
         $rules[] = function (string $attribute, array $value, Closure $fail): void {
             $files = array_filter($value, fn (TemporaryUploadedFile | string $file): bool => $file instanceof TemporaryUploadedFile);
 
-            $name = $this->getName();
+            $name = Str::afterLast($this->getName(), '.');
 
             $validationMessages = $this->getValidationMessages();
 

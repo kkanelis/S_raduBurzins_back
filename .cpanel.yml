@@ -8,4 +8,5 @@ deployment:
     - /bin/tar --exclude='./.git' --exclude='./.env' --exclude='./vendor' --exclude='./node_modules' --exclude='./storage' -cf - . | /bin/tar -xf - -C "$DEPLOYPATH"
     - test -d "$DEPLOYPATH/storage" || /bin/cp -R storage "$DEPLOYPATH"/
     - /bin/mkdir -p "$DEPLOYPATH/bootstrap/cache"
-    - cd "$DEPLOYPATH" && $PHP artisan config:clear
+    - cd "$DEPLOYPATH" && composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+    - cd "$DEPLOYPATH" && $PHP artisan config:clear && $PHP artisan route:clear && $PHP artisan view:clear && $PHP artisan event:clear

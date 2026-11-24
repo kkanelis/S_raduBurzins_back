@@ -35,7 +35,12 @@ trait HasBulkActions
      */
     public ?array $mountedTableBulkActionData = [];
 
-    protected EloquentCollection | Collection $cachedSelectedTableRecords;
+    protected EloquentCollection | Collection | null $cachedSelectedTableRecords = null;
+
+    /**
+     * @var array{selectedTableRecords: array<int | string>, shouldFetchSelectedRecords: bool} | null
+     */
+    protected ?array $cachedSelectedTableRecordsState = null;
 
     protected function configureTableBulkAction(BulkAction $action): void {}
 
@@ -44,6 +49,8 @@ trait HasBulkActions
      */
     public function callMountedTableBulkAction(array $arguments = []): mixed
     {
+        $this->cachedSelectedTableRecords = null;
+
         $action = $this->getMountedTableBulkAction();
 
         if (! $action) {
@@ -136,6 +143,8 @@ trait HasBulkActions
      */
     public function mountTableBulkAction(string $name, ?array $selectedRecords = null): mixed
     {
+        $this->cachedSelectedTableRecords = null;
+
         $this->mountedTableBulkAction = $name;
 
         if ($selectedRecords !== null) {
@@ -286,10 +295,9 @@ trait HasBulkActions
 
         if (! $this->getTable()->checksIfRecordIsSelectable()) {
             $records = $this->getTable()->selectsCurrentPageOnly() ?
-                /** @phpstan-ignore-next-line */
                 $this->getTableRecords()
                     ->filter(fn (Model $record): bool => $tableGrouping->getStringKey($record) === $group)
-                    ->pluck($query->getModel()->getKeyName()) :
+                    ->pluck($query->getModel()->getKeyName()) : /** @phpstan-ignore method.notFound */
                 $query->pluck($query->getModel()->getQualifiedKeyName());
 
             return $records
@@ -343,6 +351,16 @@ trait HasBulkActions
 
     public function getSelectedTableRecords(bool $shouldFetchSelectedRecords = true): EloquentCollection | Collection
     {
+        $selectedRecordsState = [
+            'selectedTableRecords' => $this->selectedTableRecords,
+            'shouldFetchSelectedRecords' => $shouldFetchSelectedRecords,
+        ];
+
+        if ($this->cachedSelectedTableRecordsState !== $selectedRecordsState) {
+            $this->cachedSelectedTableRecords = null;
+            $this->cachedSelectedTableRecordsState = $selectedRecordsState;
+        }
+
         if (isset($this->cachedSelectedTableRecords)) {
             return $this->cachedSelectedTableRecords;
         }

@@ -1,20 +1,12 @@
 ---
 title: Getting started
 ---
-import LaracastsBanner from "@components/LaracastsBanner.astro"
 
 ## Overview
 
-<LaracastsBanner
-    title="Layouts"
-    description="Watch the Rapid Laravel Development with Filament series on Laracasts - it will teach you the basics of customizing the layout of a Filament form."
-    url="https://laracasts.com/series/rapid-laravel-development-with-filament/episodes/6"
-    series="rapid-laravel-development"
-/>
-
 Filament forms are not limited to just displaying fields. You can also use "layout components" to organize them into an infinitely nestable structure.
 
-Layout component classes can be found in the `Filament\Forms\Components` namespace. They reside within the schema of your form, alongside any [fields](fields/getting-started).
+Layout component classes can be found in the `Filament\Forms\Components` namespace. They reside within the schema of your form, alongside any [fields](../fields/getting-started).
 
 Components may be created using the static `make()` method. Usually, you will then define the child component `schema()` to display inside:
 

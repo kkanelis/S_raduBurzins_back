@@ -1,7 +1,6 @@
 ---
 title: Tags input
 ---
-import AutoScreenshot from "@components/AutoScreenshot.astro"
 
 ## Overview
 
@@ -15,7 +14,7 @@ use Filament\Forms\Components\TagsInput;
 TagsInput::make('tags')
 ```
 
-<AutoScreenshot name="forms/fields/tags-input/simple" alt="Tags input" version="3.x" />
+<AutoScreenshot name="forms/fields/tags-input/simple" alt="Tags input" />
 
 If you're saving the JSON tags using Eloquent, you should be sure to add an `array` [cast](https://laravel.com/docs/eloquent-mutators#array-and-json-casting) to the model property:
 
@@ -32,7 +31,7 @@ class Post extends Model
 }
 ```
 
-> Filament also supports [`spatie/laravel-tags`](https://github.com/spatie/laravel-tags). See our [plugin documentation](/plugins/filament-spatie-tags) for more information.
+> Filament also supports [`spatie/laravel-tags`](https://github.com/spatie/laravel-tags). See our [plugin documentation](https://filamentphp.com/plugins/filament-spatie-tags) for more information.
 
 ## Comma-separated tags
 

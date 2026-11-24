@@ -24,6 +24,12 @@ type RouteName = KnownRouteName | (string & {});
 // See https://stackoverflow.com/a/61048124/6484459.
 
 /**
+ * A generated route URL string, branded to distinguish it from a plain string.
+ */
+declare const RouteUrlBrand: unique symbol;
+export type RouteUrl = string & { readonly [RouteUrlBrand]: typeof RouteUrlBrand };
+
+/**
  * A valid route name to pass to `route()` to generate a URL.
  */
 type ValidRouteName = TypeConfig extends { strictRouteNames: true } ? KnownRouteName : RouteName;
@@ -52,12 +58,15 @@ type ParameterValue = RawParameterValue | DefaultRoutable;
 /**
  * A parseable route parameter, either plain or nested inside an object under its binding key.
  */
-type Routable<I extends ParameterInfo> = I extends { binding: string }
-    ? ({ [K in I['binding']]: RawParameterValue } & Record<keyof any, unknown>) | RawParameterValue
+type Routable<I extends ParameterInfo> = I extends { binding: infer B extends string }
+    ?
+          | { [K in B]: RawParameterValue }
+          | ({ [K in B]: RawParameterValue } & Record<keyof any, unknown>)
+          | RawParameterValue
     : ParameterValue;
 
 // Uncomment to test:
-// type A = Routable<{ name: 'foo', required: true, binding: 'bar' }>;
+// type A = Routable<{ name: 'foo'; required: true; binding: 'bar' }>;
 // = RawParameterValue | { bar: RawParameterValue }
 // type B = Routable<{ name: 'foo', required: true, }>;
 // = RawParameterValue | DefaultRoutable
@@ -106,16 +115,28 @@ type RouteParamsObject<N extends RouteName> = N extends KnownRouteName
 type GenericRouteParamsArray = unknown[];
 /**
  * An array of parameters for a specific named route.
+ *
+ * Required parameters come first as required tuple elements, then optional
+ * parameters become optional tuple elements, followed by arbitrary extras.
  */
 type KnownRouteParamsArray<I extends readonly ParameterInfo[]> = [
-    ...{ [K in keyof I]: Routable<I[K]> },
-    ...unknown[],
+    ...RequiredParamsTuple<I>,
+    ...OptionalParamsTuple<I>,
 ];
-// Because `K in keyof I` for a `readonly` array is always a number, even though this
-// looks like `{ 0: T, 1: U, 2: V }` TypeScript generates `[T, U, V]`. The nested
-// array destructing lets us type the first n items in the array, which are known
-// route parameters, and then allow arbitrary additional items.
-// See https://github.com/tighten/ziggy/pull/664#discussion_r1330002370.
+
+type RequiredParamsTuple<I extends readonly ParameterInfo[]> =
+    I extends readonly [infer F extends ParameterInfo, ...infer R extends ParameterInfo[]]
+        ? F extends { required: true }
+            ? [Routable<F>, ...RequiredParamsTuple<R>]
+            : []
+        : [];
+
+type OptionalParamsTuple<I extends readonly ParameterInfo[]> =
+    I extends readonly [infer F extends ParameterInfo, ...infer R extends ParameterInfo[]]
+        ? F extends { required: false }
+            ? [Routable<F>?, ...OptionalParamsTuple<R>]
+            : OptionalParamsTuple<R>
+        : [...unknown[]];
 
 // Uncomment to test:
 // type B = KnownRouteParamsArray<[{ name: 'post'; required: true; binding: 'uuid' }]>;
@@ -158,7 +179,7 @@ interface Config {
         host?: string;
         pathname?: string;
         search?: string;
-    };
+    } | string;
 }
 
 // qs's parsed query params type, so we don't have to have qs as a dependency
@@ -181,10 +202,30 @@ interface Router {
 /**
  * Ziggy's route helper.
  */
-// Called with no arguments - returns a Router instance
+
+// Call with no arguments - returns a Router instance
 export function route(): Router;
 
-// Called with configuration arguments only - returns a configured Router instance
+// Call with just a route name - returns a URL string (separate from below to preserve route name autocompletion)
+export function route(name: ValidRouteName): RouteUrl;
+
+// Call with a route name and parameters - returns a URL string
+export function route<T extends ValidRouteName>(
+    name: T & {},
+    params: RouteParams<T> | undefined,
+    absolute?: boolean,
+    config?: Config,
+): RouteUrl;
+
+// Call with a route name and single parameter - returns a URL string (separate from above for better parameter autocompletion and more specific error messages)
+export function route<T extends ValidRouteName>(
+    name: T & {},
+    params: ParameterValue | undefined,
+    absolute?: boolean,
+    config?: Config,
+): RouteUrl;
+
+// Call with configuration arguments only - returns a configured Router instance
 export function route(
     name: undefined,
     params: undefined,
@@ -192,26 +233,19 @@ export function route(
     config?: Config,
 ): Router;
 
-// Called with a route name and optional additional arguments - returns a URL string
+// All allowed runtime calls (preserves flexible derived type shape)
 export function route<T extends ValidRouteName>(
-    name: T,
-    params?: RouteParams<T> | undefined,
+    name?: T,
+    params?: RouteParams<T> | ParameterValue,
     absolute?: boolean,
     config?: Config,
-): string;
-
-export function route<T extends ValidRouteName>(
-    name: T,
-    params?: ParameterValue | undefined,
-    absolute?: boolean,
-    config?: Config,
-): string;
+): RouteUrl | Router;
 
 /**
  * Ziggy's Vue plugin.
  */
 export const ZiggyVue: {
-    install(app: any, options?: Config): void;
+    install(app: any, options?: Config | (() => Config)): void;
 };
 
 /**

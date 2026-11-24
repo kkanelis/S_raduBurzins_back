@@ -10,7 +10,7 @@ trait HasState
 {
     protected ?string $statePath = null;
 
-    protected string $cachedAbsoluteStatePath;
+    protected ?string $cachedAbsoluteStatePath = null;
 
     public function callAfterStateHydrated(): void
     {
@@ -238,11 +238,19 @@ trait HasState
     {
         $state = $this->validate();
 
+        if ($this->isRoot() && $this->isDisabled()) {
+            value($afterValidate, []);
+
+            return [];
+        }
+
         if ($shouldCallHooksBefore) {
             $this->callBeforeStateDehydrated();
 
-            $afterValidate || $this->saveRelationships();
-            $afterValidate || $this->loadStateFromRelationships(andHydrate: true);
+            if ((! $afterValidate) && (! $this->isDisabled())) {
+                $this->saveRelationships();
+                $this->loadStateFromRelationships(andHydrate: true);
+            }
         }
 
         $this->dehydrateState($state);
@@ -255,8 +263,10 @@ trait HasState
         if ($afterValidate) {
             value($afterValidate, $state);
 
-            $shouldCallHooksBefore && $this->saveRelationships();
-            $shouldCallHooksBefore && $this->loadStateFromRelationships(andHydrate: true);
+            if ($shouldCallHooksBefore && (! $this->isDisabled())) {
+                $this->saveRelationships();
+                $this->loadStateFromRelationships(andHydrate: true);
+            }
         }
 
         return $state;
@@ -294,7 +304,7 @@ trait HasState
             return $this->statePath ?? '';
         }
 
-        if (isset($this->cachedAbsoluteStatePath)) {
+        if ($this->cachedAbsoluteStatePath !== null) {
             return $this->cachedAbsoluteStatePath;
         }
 
@@ -313,6 +323,6 @@ trait HasState
 
     protected function flushCachedAbsoluteStatePath(): void
     {
-        unset($this->cachedAbsoluteStatePath);
+        $this->cachedAbsoluteStatePath = null;
     }
 }

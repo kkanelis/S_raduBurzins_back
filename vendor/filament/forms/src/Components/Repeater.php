@@ -10,12 +10,14 @@ use Filament\Support\Concerns\HasReorderAnimationDuration;
 use Filament\Support\Enums\ActionSize;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Facades\FilamentIcon;
+use Filament\Support\StatePathSegment;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Support\Str;
+use LogicException;
 
 use function Filament\Forms\array_move_after;
 use function Filament\Forms\array_move_before;
@@ -53,6 +55,8 @@ class Repeater extends Field implements Contracts\CanConcealComponents, Contract
     protected string | Closure | null $relationship = null;
 
     protected string | Closure | null $itemLabel = null;
+
+    protected bool | Closure $hasItemNumbers = false;
 
     protected Field | Closure | null $simpleField = null;
 
@@ -799,9 +803,23 @@ class Repeater extends Field implements Contracts\CanConcealComponents, Contract
 
         $records = $relationship ? $this->getCachedExistingRecords() : null;
 
+        $state = $this->getState() ?? [];
+        $stateWithSafeKeys = $this->rekeyItemsWithUnsafeKeys($state);
+
+        if ($stateWithSafeKeys !== $state) {
+            foreach (array_keys($state) as $itemKey) {
+                if (($records?->has($itemKey)) && (! StatePathSegment::isSafe($itemKey))) {
+                    throw new LogicException('Repeater relationship records must have primary keys that can be used as state path segments.');
+                }
+            }
+
+            $this->state($stateWithSafeKeys);
+            $state = $stateWithSafeKeys;
+        }
+
         $containers = [];
 
-        foreach ($this->getState() ?? [] as $itemKey => $itemData) {
+        foreach ($state as $itemKey => $itemData) {
             $containers[$itemKey] = $this
                 ->getChildComponentContainer()
                 ->statePath($itemKey)
@@ -1014,6 +1032,13 @@ class Repeater extends Field implements Contracts\CanConcealComponents, Contract
         return $this;
     }
 
+    public function itemNumbers(bool | Closure $condition = true): static
+    {
+        $this->hasItemNumbers = $condition;
+
+        return $this;
+    }
+
     public function fillFromRelationship(): void
     {
         $this->state(
@@ -1138,6 +1163,11 @@ class Repeater extends Field implements Contracts\CanConcealComponents, Contract
     public function hasItemLabels(): bool
     {
         return $this->itemLabel !== null;
+    }
+
+    public function hasItemNumbers(): bool
+    {
+        return (bool) $this->evaluate($this->hasItemNumbers);
     }
 
     public function simple(Field | Closure | null $field): static

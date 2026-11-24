@@ -1,7 +1,6 @@
 ---
 title: Color picker
 ---
-import AutoScreenshot from "@components/AutoScreenshot.astro"
 
 ## Overview
 
@@ -15,7 +14,7 @@ use Filament\Forms\Components\ColorPicker;
 ColorPicker::make('color')
 ```
 
-<AutoScreenshot name="forms/fields/color-picker/simple" alt="Color picker" version="3.x" />
+<AutoScreenshot name="forms/fields/color-picker/simple" alt="Color picker" />
 
 ## Setting the color format
 
@@ -42,7 +41,7 @@ You may use Laravel's validation rules to validate the values of the color picke
 use Filament\Forms\Components\ColorPicker;
 
 ColorPicker::make('hex_color')
-    ->regex('/^#([a-f0-9]{6}|[a-f0-9]{3})\b$/')
+    ->regex('/^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})\b$/')
 
 ColorPicker::make('hsl_color')
     ->hsl()

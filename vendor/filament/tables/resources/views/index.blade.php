@@ -24,7 +24,7 @@
     $filterIndicators = $getFilterIndicators();
     $hasColumnGroups = $hasColumnGroups();
     $hasColumnsLayout = $hasColumnsLayout();
-    $hasSummary = $hasSummary();
+    $hasSummary = $hasSummary($this->getAllTableSummaryQuery());
     $header = $getHeader();
     $headerActions = array_filter(
         $getHeaderActions(),
@@ -859,7 +859,7 @@
                                             $getHiddenClasses($column),
                                         ])
                                         ->style([
-                                            ('width: ' . $columnWidth) => filled($columnWidth),
+                                            ('width: ' . e($columnWidth)) => filled($columnWidth),
                                         ])
                                 "
                             >

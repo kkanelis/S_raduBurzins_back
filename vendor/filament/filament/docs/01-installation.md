@@ -8,7 +8,7 @@ Filament requires the following to run:
 
 - PHP 8.1+
 - Laravel v10.0+
-- Livewire v3.0+
+- Livewire v3.7+
 
 ## Installation
 
@@ -38,7 +38,7 @@ Open `/admin` in your web browser, sign in, and start building your app!
 Not sure where to start? Review the [Getting Started guide](getting-started) to learn how to build a complete Filament admin panel.
 
 ## Using other Filament packages
-The Filament Panel Builder pre-installs the [Form Builder](/docs/forms), [Table Builder](/docs/tables), [Notifications](/docs/notifications), [Actions](/docs/actions), [Infolists](/docs/infolists), and [Widgets](/docs/widgets) packages. No other installation steps are required to use these packages within a panel.
+The Filament Panel Builder pre-installs the [Form Builder](../forms/installation), [Table Builder](../tables/installation), [Notifications](../notifications/installation), [Actions](../actions/installation), [Infolists](../infolists/installation), and [Widgets](../widgets/installation) packages. No other installation steps are required to use these packages within a panel.
 
 ## Improving Filament panel performance
 
@@ -72,7 +72,7 @@ If you're not using the [`filament:optimize` command](#optimizing-filament-for-p
 
 ### Enabling OPcache on your server
 
-From the [Laravel Forge documentation](https://forge.laravel.com/docs/servers/php.html#opcache):
+From the [Laravel Forge documentation](https://laravel.com/forge/docs/servers/php#opcache):
 
 > Optimizing the PHP OPcache for production will configure OPcache to store your compiled PHP code in memory to greatly improve performance.
 
