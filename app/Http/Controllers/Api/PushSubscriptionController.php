@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Api;
 
+use App\Models\PushSubscription;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -18,11 +19,12 @@ class PushSubscriptionController extends Controller
 
         $endpoint = $validated['endpoint'];
 
-        $request->user()->pushSubscriptions()->updateOrCreate(
+        PushSubscription::query()->updateOrCreate(
             [
                 'endpoint_hash' => hash('sha256', $endpoint),
             ],
             [
+                'user_id' => $request->user()->getKey(),
                 'endpoint' => $endpoint,
                 'public_key' => $validated['keys']['p256dh'],
                 'auth_token' => $validated['keys']['auth'],
