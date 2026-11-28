@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\AlbumController;
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CalendarReminderSettingsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -35,6 +37,7 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+    Route::patch('/user/calendar-reminders', [CalendarReminderSettingsController::class, 'update']);
 
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
@@ -50,6 +53,7 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
     Route::get('/users/{user}/cover', [ProfileController::class, 'showUserCover']);
 
     // Calendar days, namedays, surnames, special days routes
+    Route::get('/calendar/month', [CalendarController::class, 'month']);
     Route::get('/namedays', [NamedaysController::class, 'index']);
     Route::get('/surnames', [SurnamedaysController::class, 'index']);
     Route::get('/site-updates', [SiteUpdateController::class, 'index']);

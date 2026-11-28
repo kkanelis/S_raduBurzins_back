@@ -43,6 +43,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'extra_info',
         'quote',
         'profile_design',
+        'calendar_reminders_enabled',
     ];
 
     /**
@@ -99,6 +100,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'terms' => 'boolean',
             'rules' => 'boolean',
             'location_visible' => 'boolean',
+            'calendar_reminders_enabled' => 'boolean',
             'profile_design' => 'array',
         ];
     }
