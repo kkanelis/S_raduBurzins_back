@@ -35,6 +35,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'terms',
         'rules',
         'avatar_path',
+        'cover_path',
+        'profile_description',
+        'location',
+        'location_visible',
+        'hobbies',
+        'extra_info',
+        'quote',
+        'profile_design',
     ];
 
     /**
@@ -90,6 +98,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'is_admin' => 'boolean',
             'terms' => 'boolean',
             'rules' => 'boolean',
+            'location_visible' => 'boolean',
+            'profile_design' => 'array',
         ];
     }
 

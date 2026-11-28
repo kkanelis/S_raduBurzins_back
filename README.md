@@ -54,7 +54,7 @@ Node.js šim API nav vajadzīgs; frontend atkarības un palaišana aprakstītas 
    php artisan db:seed
    ```
 
-   Seederis neizveido lietotājus vai administratorus un nepiešķir zināmas paroles. Tas ielādē kalendāra pamatdatus; demonstrācijas notikumi tiek izveidoti tikai tad, ja datubāzē jau ir atbilstošie lietotāji.
+   `ProfileDemoSeeder` izveido 20 demonstrācijas lietotājus ar atsevišķām e-pasta adresēm `demo01@raduburzins.lv` līdz `demo20@raduburzins.lv`. To paroles ir lokāla demo datu formātā `Demo01!` līdz `Demo20!`. Šis seederis paredzēts testēšanai un demonstrācijām; to neveikt publicēšanas vidē ar reāliem lietotājiem.
 
 ## Palaišana
 

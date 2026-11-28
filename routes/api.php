@@ -13,6 +13,7 @@ use App\Http\Controllers\NamedaysController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SpecialDayController;
 use App\Http\Controllers\SurnamedaysController;
+use App\Http\Controllers\SiteUpdateController;
 use App\Http\Controllers\UserStatusController;
 use App\Http\Middleware\EnsureUserIsApproved;
 use Illuminate\Http\Request;
@@ -45,10 +46,13 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
     Route::get('/profile/avatar', [ProfileController::class, 'showAvatar']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/profile/avatar', [ProfileController::class, 'avatar']);
+    Route::get('/users/{user}/avatar', [ProfileController::class, 'showUserAvatar']);
+    Route::get('/users/{user}/cover', [ProfileController::class, 'showUserCover']);
 
     // Calendar days, namedays, surnames, special days routes
     Route::get('/namedays', [NamedaysController::class, 'index']);
     Route::get('/surnames', [SurnamedaysController::class, 'index']);
+    Route::get('/site-updates', [SiteUpdateController::class, 'index']);
 
     Route::get('/special-days', [SpecialDayController::class, 'index']);
     Route::post('/special-days', [SpecialDayController::class, 'store']);

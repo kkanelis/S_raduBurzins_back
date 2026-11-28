@@ -8,6 +8,14 @@ use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('profile_design'))) {
+            $decoded = json_decode($this->input('profile_design'), true);
+            $this->merge(['profile_design' => is_array($decoded) ? $decoded : null]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -31,7 +39,17 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'],
-            'avatar' => ['nullable', 'image', 'max:4096'],
+            'avatar' => ['nullable', 'image', 'max:8192'],
+            'cover' => ['nullable', 'image', 'max:8192'],
+            'remove_avatar' => ['nullable', 'boolean'],
+            'remove_cover' => ['nullable', 'boolean'],
+            'profile_description' => ['nullable', 'string', 'max:1000'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'location_visible' => ['nullable', 'boolean'],
+            'hobbies' => ['nullable', 'string', 'max:1000'],
+            'extra_info' => ['nullable', 'string', 'max:1000'],
+            'quote' => ['nullable', 'string', 'max:500'],
+            'profile_design' => ['nullable', 'array'],
             'email' => [
                 'required',
                 'string',
