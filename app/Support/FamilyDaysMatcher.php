@@ -92,7 +92,7 @@ class FamilyDaysMatcher
     public function surnameStem(string $name): ?string
     {
         $normalized = $this->normalizedName($name);
-        $suffixes = ['is', 'us', 'as', 'es', 'os', 'a', 'e', 'i', 's', 'š'];
+        $suffixes = ['ji', 'is', 'us', 'as', 'es', 'os', 'a', 'e', 'i', 's', 'š'];
 
         foreach ($suffixes as $suffix) {
             if (str_ends_with($normalized, $suffix)) {

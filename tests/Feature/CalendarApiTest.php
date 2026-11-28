@@ -72,10 +72,12 @@ class CalendarApiTest extends TestCase
         $aunina = User::factory()->create(['is_approved' => true, 'last_name' => 'Auniņa']);
         $berzina = User::factory()->create(['is_approved' => true, 'last_name' => 'Bērziņa']);
         $lice = User::factory()->create(['is_approved' => true, 'last_name' => 'Līce']);
+        $gulbis = User::factory()->create(['is_approved' => true, 'last_name' => 'Gulbis']);
 
         Surnameday::create(['date' => '02-13', 'surnames' => ['Auniņi']]);
         Surnameday::create(['date' => '03-14', 'surnames' => ['Bērziņi']]);
         Surnameday::create(['date' => '04-15', 'surnames' => ['Līči']]);
+        Surnameday::create(['date' => '06-18', 'surnames' => ['Gulbji']]);
 
         $response = $this->actingAs($aunina)->getJson('/api/users')->assertOk();
         $profiles = collect($response->json());
@@ -83,6 +85,7 @@ class CalendarApiTest extends TestCase
         $this->assertContains('02-13', collect($profiles->firstWhere('id', $aunina->id)['surnamedays'])->pluck('date')->all());
         $this->assertContains('03-14', collect($profiles->firstWhere('id', $berzina->id)['surnamedays'])->pluck('date')->all());
         $this->assertContains('04-15', collect($profiles->firstWhere('id', $lice->id)['surnamedays'])->pluck('date')->all());
+        $this->assertContains('06-18', collect($profiles->firstWhere('id', $gulbis->id)['surnamedays'])->pluck('date')->all());
     }
 
     public function test_unknown_names_use_fallback_calendar_dates(): void
