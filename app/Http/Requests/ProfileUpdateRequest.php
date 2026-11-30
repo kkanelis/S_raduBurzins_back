@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -23,7 +24,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'first_name' => ['required', 'string', 'max:50'],
             'last_name' => ['required', 'string', 'max:50'],
             'nickname' => [
@@ -59,5 +60,19 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
         ];
+
+        if (strtolower((string) $this->input('email')) !== strtolower((string) $this->user()->email)) {
+            $rules['current_password'] = [
+                'required',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! Hash::check((string) $value, $this->user()->password)) {
+                        $fail('Pašreizējā parole nav pareiza.');
+                    }
+                },
+            ];
+        }
+
+        return $rules;
     }
 }

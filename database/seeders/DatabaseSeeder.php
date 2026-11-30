@@ -11,9 +11,14 @@ class DatabaseSeeder extends Seeder
         $this->call([
             NamedaySeeder::class,
             SurnamedaySeeder::class,
-            ProfileDemoSeeder::class,
-            SpecialDayDemoSeeder::class,
-            FamilyPearlSeeder::class,
         ]);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call([
+                ProfileDemoSeeder::class,
+                SpecialDayDemoSeeder::class,
+                FamilyPearlSeeder::class,
+            ]);
+        }
     }
 }

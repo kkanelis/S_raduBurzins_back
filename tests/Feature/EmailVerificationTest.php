@@ -8,6 +8,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -104,6 +105,7 @@ class EmailVerificationTest extends TestCase
             'email' => 'old@example.com',
             'email_verified_at' => now(),
             'is_approved' => true,
+            'password' => Hash::make('password'),
         ]);
 
         $this->actingAs($user, 'sanctum')
@@ -114,6 +116,7 @@ class EmailVerificationTest extends TestCase
                 'phone' => $user->phone,
                 'date_of_birth' => $user->date_of_birth?->format('Y-m-d'),
                 'email' => 'new@example.com',
+                'current_password' => 'password',
             ])
             ->assertOk()
             ->assertJsonPath('user.email', 'new@example.com')

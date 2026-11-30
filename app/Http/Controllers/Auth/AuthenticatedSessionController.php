@@ -56,4 +56,14 @@ class AuthenticatedSessionController extends Controller
             'message' => 'Esi atvienojies no konta veiksmīgi',
         ]);
     }
+
+    public function destroyAll(Request $request)
+    {
+        $request->user()->tokens()->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Esi izrakstījies no visām ierīcēm.',
+        ]);
+    }
 }

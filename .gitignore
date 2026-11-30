@@ -21,6 +21,8 @@
 /storage/framework/lsp-*.php
 /config/cors.php
 /vendor
+/vendor/
+/public/build.zip
 Homestead.json
 Homestead.yaml
 Thumbs.db

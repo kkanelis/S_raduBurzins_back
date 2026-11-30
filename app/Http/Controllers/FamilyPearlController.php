@@ -61,6 +61,16 @@ class FamilyPearlController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $submittedSize = 0;
+        foreach ($request->file('media', []) as $file) {
+            $submittedSize += (int) $file->getSize();
+        }
+        if ($submittedSize > 100 * 1024 * 1024) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'media' => ['Pērles kopējais pielikumu izmērs nedrīkst pārsniegt 100 MB.'],
+            ]);
+        }
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'text' => ['required', 'string', 'max:5000'],

@@ -5,6 +5,7 @@ use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CalendarReminderSettingsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ChatMessageController;
@@ -21,8 +22,11 @@ use App\Http\Middleware\EnsureUserIsApproved;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/register', [RegisteredUserController::class, 'store']);
+Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:5,60');
 Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,60');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,60');
+Route::middleware('auth:sanctum')->post('/logout-all', [AuthenticatedSessionController::class, 'destroyAll']);
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
     ->middleware(['signed', 'throttle:6,1'])
     ->name('verification.verify');
@@ -33,6 +37,7 @@ Route::middleware('auth:sanctum')->post('/logout', [AuthenticatedSessionControll
 
 Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->group(function () {
     Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:3,10');
+    Route::put('/user/password', [PasswordResetController::class, 'updatePassword'])->middleware('throttle:5,60');
 
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -47,8 +52,8 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::get('/profile/avatar', [ProfileController::class, 'showAvatar']);
-    Route::put('/profile', [ProfileController::class, 'update']);
-    Route::post('/profile/avatar', [ProfileController::class, 'avatar']);
+    Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:10,1');
+    Route::post('/profile/avatar', [ProfileController::class, 'avatar'])->middleware('throttle:10,1');
     Route::get('/users/{user}/avatar', [ProfileController::class, 'showUserAvatar']);
     Route::get('/users/{user}/cover', [ProfileController::class, 'showUserCover']);
 
@@ -75,11 +80,11 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
 
     // Album routes
     Route::get('/albums', [AlbumController::class, 'index']);
-    Route::post('/albums', [AlbumController::class, 'store']);
+    Route::post('/albums', [AlbumController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/albums/{album}', [AlbumController::class, 'show']);
     Route::get('/albums/{album}/photos/{photo}/file', [AlbumController::class, 'photo']);
     Route::put('/albums/{album}', [AlbumController::class, 'update']);
-    Route::post('/albums/{album}/photos', [AlbumController::class, 'addPhoto']);
+    Route::post('/albums/{album}/photos', [AlbumController::class, 'addPhoto'])->middleware('throttle:10,1');
     Route::put('/albums/{album}/photos/{photo}', [AlbumController::class, 'updatePhoto']);
     Route::post('/albums/{album}/photos/{photo}/react', [AlbumController::class, 'reactToPhoto']);
     Route::delete('/albums/{album}/photos/{photo}/react', [AlbumController::class, 'removeReaction']);
@@ -92,7 +97,7 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
     // Family pearls
     Route::get('/family-pearls/options', [FamilyPearlController::class, 'options']);
     Route::get('/family-pearls', [FamilyPearlController::class, 'index']);
-    Route::post('/family-pearls', [FamilyPearlController::class, 'store']);
+    Route::post('/family-pearls', [FamilyPearlController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/family-pearls/media/{media}/file', [FamilyPearlController::class, 'media']);
     Route::post('/family-pearls/{pearl}/react', [FamilyPearlController::class, 'react']);
     Route::delete('/family-pearls/{pearl}/react', [FamilyPearlController::class, 'removeReaction']);

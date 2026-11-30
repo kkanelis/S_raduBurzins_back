@@ -12,11 +12,16 @@ class UserStatusController extends Controller
     public function index()
     {
         $users = User::where('is_approved', 1)
-            ->select('id', 'first_name', 'last_name', 'date_of_birth', 'is_admin')
+            ->select('id', 'first_name', 'last_name', 'date_of_birth')
             ->get();
 
         return response()->json([
-            'users' => $users,
+            'users' => $users->map(fn (User $user) => [
+                'id' => $user->id,
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'birthday' => $this->isBirthday($user),
+            ]),
         ]);
     }
 

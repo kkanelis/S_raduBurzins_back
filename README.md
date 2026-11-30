@@ -1,5 +1,3 @@
-TESSSSSSSSSSST
-
 # Radu Burziņš: Backend
 
 Laravel 12 API, autentifikācija, datubāze, privāto failu piegāde un Reverb notikumi.
@@ -53,6 +51,11 @@ Node.js šim API nav vajadzīgs; frontend atkarības un palaišana aprakstītas 
    ```powershell
    php artisan db:seed
    ```
+
+   `php artisan db:seed` demonstrācijas lietotāju, notikumu un pērļu datus
+   automātiski palaiž tikai `local` un `testing` vidē. Production vidē šie
+   seederi netiek izsaukti; `NamedaySeeder` un `SurnamedaySeeder` vienmēr ir
+   droši palaižami.
 
    `ProfileDemoSeeder` izveido 20 demonstrācijas lietotājus ar atsevišķām e-pasta adresēm `demo01@raduburzins.lv` līdz `demo20@raduburzins.lv`. To paroles ir lokāla demo datu formātā `Demo01!` līdz `Demo20!`. Šis seederis paredzēts testēšanai un demonstrācijām; to neveikt publicēšanas vidē ar reāliem lietotājiem.
 

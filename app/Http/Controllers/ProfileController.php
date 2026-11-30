@@ -23,7 +23,7 @@ class ProfileController extends Controller
             abort(404);
         }
 
-        return $this->servePublicMedia($user->avatar_path);
+        return $this->serveProfileMedia($user->avatar_path);
     }
 
     public function showUserCover(Request $request, User $user)
@@ -32,35 +32,27 @@ class ProfileController extends Controller
             abort(404);
         }
 
-        return $this->servePublicMedia($user->cover_path);
+        return $this->serveProfileMedia($user->cover_path);
     }
 
-    private function servePublicMedia(?string $path)
+    private function serveProfileMedia(?string $path)
     {
-        if (! $path || ! Storage::disk('public')->exists($path)) {
-            abort(404);
+        foreach (['private', 'public'] as $disk) {
+            if ($path && Storage::disk($disk)->exists($path)) {
+                $mimeType = Storage::disk($disk)->mimeType($path) ?: 'application/octet-stream';
+                return response()->file(Storage::disk($disk)->path($path), [
+                    'Content-Type' => $mimeType,
+                ]);
+            }
         }
-
-        $mimeType = Storage::disk('public')->mimeType($path) ?: 'application/octet-stream';
-
-        return response()->file(Storage::disk('public')->path($path), [
-            'Content-Type' => $mimeType,
-        ]);
+        abort(404);
     }
 
     public function showAvatar(Request $request)
     {
         $avatarPath = $request->user()->avatar_path;
 
-        if (! $avatarPath || ! Storage::disk('public')->exists($avatarPath)) {
-            abort(404);
-        }
-
-        $mimeType = Storage::disk('public')->mimeType($avatarPath) ?: 'application/octet-stream';
-
-        return response()->file(Storage::disk('public')->path($avatarPath), [
-            'Content-Type' => $mimeType,
-        ]);
+        return $this->serveProfileMedia($avatarPath);
     }
 
     /**
@@ -86,7 +78,7 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('cover')) {
-            $newCoverPath = $request->file('cover')->store('covers', 'public');
+            $newCoverPath = $request->file('cover')->store('covers', 'private');
             if (! $newCoverPath) {
                 throw new \RuntimeException('Vāka attēlu nevarēja saglabāt.');
             }
@@ -104,20 +96,20 @@ class ProfileController extends Controller
         try {
             $user->save();
         } catch (\Throwable $e) {
-            if (isset($newPath) && Storage::disk('public')->exists($newPath)) {
-                Storage::disk('public')->delete($newPath);
+            if (isset($newPath) && Storage::disk('private')->exists($newPath)) {
+                Storage::disk('private')->delete($newPath);
             }
-            if (isset($newCoverPath) && Storage::disk('public')->exists($newCoverPath)) {
-                Storage::disk('public')->delete($newCoverPath);
+            if (isset($newCoverPath) && Storage::disk('private')->exists($newCoverPath)) {
+                Storage::disk('private')->delete($newCoverPath);
             }
             throw $e;
         }
 
         if ($previousAvatarPath && $previousAvatarPath !== $user->avatar_path) {
-            Storage::disk('public')->delete($previousAvatarPath);
+            $this->deleteProfileMediaFallback($previousAvatarPath);
         }
         if ($previousCoverPath && $previousCoverPath !== $user->cover_path) {
-            Storage::disk('public')->delete($previousCoverPath);
+            $this->deleteProfileMediaFallback($previousCoverPath);
         }
 
         if ($emailChanged) {
@@ -147,15 +139,15 @@ class ProfileController extends Controller
             try {
                 $user->save();
             } catch (\Throwable $e) {
-                if ($newPath && Storage::disk('public')->exists($newPath)) {
-                    Storage::disk('public')->delete($newPath);
+                if ($newPath && Storage::disk('private')->exists($newPath)) {
+                    Storage::disk('private')->delete($newPath);
                 }
 
                 throw $e;
             }
 
             if ($previousAvatarPath && $previousAvatarPath !== $newPath) {
-                Storage::disk('public')->delete($previousAvatarPath);
+                $this->deleteProfileMediaFallback($previousAvatarPath);
             }
 
             return response()->json([
@@ -173,7 +165,7 @@ class ProfileController extends Controller
 
     private function replaceAvatar(User $user, Request $request): string
     {
-        $newPath = $request->file('avatar')->store('avatars', 'public');
+        $newPath = $request->file('avatar')->store('avatars', 'private');
 
         if (! $newPath) {
             throw new \RuntimeException('Avatar file could not be stored.');
@@ -182,5 +174,14 @@ class ProfileController extends Controller
         $user->avatar_path = $newPath;
 
         return $newPath;
+    }
+
+    private function deleteProfileMediaFallback(string $path): void
+    {
+        foreach (['private', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                Storage::disk($disk)->delete($path);
+            }
+        }
     }
 }
