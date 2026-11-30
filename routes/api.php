@@ -84,7 +84,7 @@ Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->gr
     Route::get('/albums/{album}', [AlbumController::class, 'show']);
     Route::get('/albums/{album}/photos/{photo}/file', [AlbumController::class, 'photo']);
     Route::put('/albums/{album}', [AlbumController::class, 'update']);
-    Route::post('/albums/{album}/photos', [AlbumController::class, 'addPhoto'])->middleware('throttle:10,1');
+    Route::post('/albums/{album}/photos', [AlbumController::class, 'addPhoto'])->middleware('throttle:60,1');
     Route::put('/albums/{album}/photos/{photo}', [AlbumController::class, 'updatePhoto']);
     Route::post('/albums/{album}/photos/{photo}/react', [AlbumController::class, 'reactToPhoto']);
     Route::delete('/albums/{album}/photos/{photo}/react', [AlbumController::class, 'removeReaction']);

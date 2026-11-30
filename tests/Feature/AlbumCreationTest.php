@@ -137,6 +137,37 @@ class AlbumCreationTest extends TestCase
         $this->assertFalse(Storage::disk('public')->exists($photo->image_path));
     }
 
+    public function test_album_photo_upload_allows_sixty_requests_per_minute_then_throttles(): void
+    {
+        Storage::fake('private');
+        $this->travelTo(now());
+
+        $user = User::factory()->create(['is_approved' => true]);
+        $album = Album::create([
+            'user_id' => $user->id,
+            'title' => 'Vairāku foto albums',
+            'is_public' => true,
+        ]);
+
+        for ($index = 1; $index <= 60; $index++) {
+            $this->actingAs($user)
+                ->postJson('/api/albums/'.$album->id.'/photos', [
+                    'title' => 'Foto '.$index,
+                    'image' => UploadedFile::fake()->image('photo-'.$index.'.png', 20, 20),
+                ])
+                ->assertCreated();
+        }
+
+        $this->actingAs($user)
+            ->postJson('/api/albums/'.$album->id.'/photos', [
+                'title' => 'Foto 61',
+                'image' => UploadedFile::fake()->image('photo-61.png', 20, 20),
+            ])
+            ->assertTooManyRequests();
+
+        $this->travelBack();
+    }
+
     public function test_added_photo_file_is_removed_if_photo_record_creation_fails(): void
     {
         Storage::fake('private');
