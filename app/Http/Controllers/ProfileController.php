@@ -40,9 +40,13 @@ class ProfileController extends Controller
         foreach (['private', 'public'] as $disk) {
             if ($path && Storage::disk($disk)->exists($path)) {
                 $mimeType = Storage::disk($disk)->mimeType($path) ?: 'application/octet-stream';
-                return response()->file(Storage::disk($disk)->path($path), [
+                $response = response()->file(Storage::disk($disk)->path($path), [
                     'Content-Type' => $mimeType,
                 ]);
+                $response->setPrivate();
+                $response->setMaxAge(86400);
+
+                return $response;
             }
         }
         abort(404);
