@@ -37,6 +37,8 @@
             </div>
         </section>
 
+        @livewire(\App\Filament\Widgets\SeasonalThemeWidget::class)
+
         <section aria-label="Ģimenes pārskats" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             @foreach ($stats as $stat)
                 <a

@@ -36,6 +36,7 @@ class FilamentDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('fi-theme-switcher')
             ->assertSee('Ģimenes pērles')
+            ->assertSee('Svētku dizains')
             ->assertSee('Līga Pērle')
             ->assertSee('Ģimenes vakars')
             ->assertSee('Jaunie ģimenes locekļi')

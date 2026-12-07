@@ -17,6 +17,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SpecialDayController;
 use App\Http\Controllers\SurnamedaysController;
 use App\Http\Controllers\SiteUpdateController;
+use App\Http\Controllers\SiteThemeController;
 use App\Http\Controllers\UserStatusController;
 use App\Http\Middleware\EnsureUserIsApproved;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ Route::post('/email/verification-notification', [EmailVerificationController::cl
     ->middleware('throttle:6,1')
     ->name('verification.send');
 Route::middleware('auth:sanctum')->post('/logout', [AuthenticatedSessionController::class, 'destroy']);
+Route::get('/site-theme', SiteThemeController::class)->middleware('throttle:60,1');
 
 Route::middleware(['auth:sanctum', 'verified', EnsureUserIsApproved::class])->group(function () {
     Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:3,10');

@@ -41,6 +41,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Ģimene'),
                 NavigationGroup::make('Ģimenes pērles'),
                 NavigationGroup::make('Loterija'),
+                NavigationGroup::make('Dizains'),
             ])
             ->userMenuItems([
                 MenuItem::make()
